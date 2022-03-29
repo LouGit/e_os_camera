@@ -5100,7 +5100,7 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
             if( preview.supportsZoom() ) {
                 setZoomSeekbar();
 
-                if( sharedPreferences.getBoolean(PreferenceKeys.ShowZoomSliderControlsPreferenceKey, true) ) {
+                if( sharedPreferences.getBoolean(PreferenceKeys.ShowZoomSliderControlsPreferenceKey, false) ) {
                     if( !mainUI.inImmersiveMode() ) {
                         zoomSeekBar.setVisibility(View.VISIBLE);
                     }
