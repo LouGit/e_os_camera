@@ -1764,6 +1764,7 @@ public class StorageUtils {
             // don't do if testing, as unclear how to exit activity to finish test (for testGallery())
             if( MyDebug.LOG )
                 Log.d(TAG, "launch uri:" + uri);
+            final String KEY_FROM_SNAPCAM = "from-snapcam";
             boolean done = false;
             if( !is_raw ) {
                 SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
@@ -1792,6 +1793,7 @@ public class StorageUtils {
                     try {
                         final String REVIEW_ACTION = "com.android.camera.action.REVIEW";
                         Intent intent = new Intent(REVIEW_ACTION, uri);
+                        intent.putExtra(KEY_FROM_SNAPCAM, true);
                         context.startActivity(intent);
                         done = true;
                     }
@@ -1805,6 +1807,7 @@ public class StorageUtils {
                         Log.d(TAG, "try MediaStore.ACTION_REVIEW");
                     try {
                         Intent intent = new Intent(MediaStore.ACTION_REVIEW, uri);
+                        intent.putExtra(KEY_FROM_SNAPCAM, true);
                         context.startActivity(intent);
                         done = true;
                     }
@@ -1818,6 +1821,7 @@ public class StorageUtils {
                     Log.d(TAG, "try ACTION_VIEW");
                 try {
                     Intent intent = new Intent(Intent.ACTION_VIEW, uri);
+                    intent.putExtra(KEY_FROM_SNAPCAM, true);
                     context.startActivity(intent);
                 }
                 catch(ActivityNotFoundException e) {
