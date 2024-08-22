@@ -96,7 +96,7 @@ public class CameraController2 extends CameraController {
     private final String cameraIdS; // ID string of logical camera
     private final String cameraIdSPhysical; // if non-null, ID string of underlying physical camera
 
-    private final boolean is_fairphone_4;
+    private final boolean is_fairphone;
     private final boolean is_samsung;
     private final boolean is_samsung_galaxy_s;
     private final boolean is_samsung_galaxy_f; // Galaxy fold or flip series
@@ -1150,7 +1150,7 @@ public class CameraController2 extends CameraController {
         this.camera_error_cb = camera_error_cb;
 
         //this.is_oneplus = Build.MANUFACTURER.toLowerCase(Locale.US).contains("oneplus");
-        this.is_fairphone_4 = Build.MODEL.toLowerCase(Locale.US).contains("fp4");
+        this.is_fairphone = Build.MANUFACTURER.toLowerCase(Locale.US).contains("fairphone");
         this.is_samsung = Build.MANUFACTURER.toLowerCase(Locale.US).contains("samsung");
         String build_model = Build.MODEL.toLowerCase(Locale.US);
         this.is_samsung_galaxy_s = is_samsung && ( build_model.contains("sm-g") || build_model.contains("sm-s") );
@@ -1160,7 +1160,7 @@ public class CameraController2 extends CameraController {
                 build_model.contains("hmd skyline") ||
                 build_model.contains("pixel 5a");
         if( MyDebug.LOG ) {
-            Log.d(TAG, "is_fairphone_4: " + is_fairphone_4);
+            Log.d(TAG, "is_fairphone: " + is_fairphone);
             Log.d(TAG, "is_samsung: " + is_samsung);
             Log.d(TAG, "is_samsung_galaxy_s: " + is_samsung_galaxy_s);
             Log.d(TAG, "is_samsung_galaxy_f: " + is_samsung_galaxy_f);
@@ -2146,24 +2146,23 @@ public class CameraController2 extends CameraController {
             }
         }
 
-        if (is_fairphone_4 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            CameraCharacteristics.Key<int[]> fairphoneAvailableStreamConfigurations =
-                    new CameraCharacteristics.Key<>("fp.scaler.availableStreamConfigurations", int[].class);
-            int[] fpStreamConfigs = characteristics.get(fairphoneAvailableStreamConfigurations);
-
-            for (int i = 0; i < fpStreamConfigs.length / 4; i++) {
-                int width = fpStreamConfigs[i * 4 + 1];
-                int height = fpStreamConfigs[i * 4 + 2];
-                int output = fpStreamConfigs[i * 4 + 3];
-
-                if (output != 0) {
-                    Size size = new Size(width, height);
-                    if (!camera_features.picture_sizes.contains(size)) {
+        if(is_fairphone && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            CameraCharacteristics.Key<int[]> qcfaDimensionKey =
+                    new CameraCharacteristics.Key<>("org.codeaurora.qcamera3.quadra_cfa.qcfa_dimension", int[].class);
+            try {
+                int[] qcfaDimension = characteristics.get(qcfaDimensionKey);
+                if (qcfaDimension != null && qcfaDimension.length == 2) {
+                    int qcfaWidth = qcfaDimension[0];
+                    int qcfaHeight = qcfaDimension[1];
+                    Size qcfaSize = new Size(qcfaWidth, qcfaHeight);
+                    if (!camera_features.picture_sizes.contains(qcfaSize)) {
                         if (MyDebug.LOG)
-                            Log.d(TAG, "custom scaler size: " + height + " x " + width);
-                        camera_features.picture_sizes.add(size);
+                            Log.d(TAG, "Adding QCFA size: " + qcfaWidth + " x " + qcfaHeight);
+                        camera_features.picture_sizes.add(qcfaSize);
                     }
                 }
+            } catch (IllegalArgumentException e) {
+              e.printStackTrace();
             }
         }
 
