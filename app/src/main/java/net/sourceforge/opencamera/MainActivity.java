@@ -30,6 +30,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.Objects;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -188,6 +189,11 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
     public static volatile boolean test_force_window_insets; // test flag, if set to true, then the OnApplyWindowInsetsListener will read from the following flags
     public static volatile Insets test_insets; // test insets for WindowInsets.Type.navigationBars() | WindowInsets.Type.displayCutout()
     public static volatile Insets test_cutout_insets; // test insets for WindowInsets.Type.displayCutout()
+
+    private boolean murenaTwoHwKill = false;
+
+    private Handler handler;
+    private Runnable retryRunnable = null;
 
     private final ToastBoxer switch_video_toast = new ToastBoxer();
     private final ToastBoxer screen_locked_toast = new ToastBoxer();
@@ -350,6 +356,8 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
         soundPoolManager = new SoundPoolManager(this);
         magneticSensor = new MagneticSensor(this);
         //speechControl = new SpeechControl(this);
+
+        handler = new Handler();
 
         // determine whether we support Camera2 API
         // must be done before setDeviceDefaults()
@@ -1305,6 +1313,26 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
         else {
             mainUI.onKeyUp(keyCode, event);
         }
+
+        if (!camera_in_background && keyCode == 131 && DeviceSettings.isMurenaTwo()) {
+            String cameraState = Utils.getProperty("persist.sys.hwswitch.state", null);
+            if (cameraState == null) return super.onKeyUp(keyCode, event);
+
+            if (retryRunnable != null) {
+                handler.removeCallbacks(retryRunnable);
+            }
+
+            murenaTwoHwKill = Objects.equals(cameraState, "1");
+            retryRunnable = () -> {
+                if (!murenaTwoHwKill) {
+                    preview.retryOpenCamera();
+                } else {
+                    restartOpenCamera();
+                }
+            };
+            handler.postDelayed(retryRunnable, murenaTwoHwKill ? 200 : 5000);
+        }
+
         return super.onKeyUp(keyCode, event);
     }
 
