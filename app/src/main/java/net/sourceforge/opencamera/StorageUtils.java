@@ -1775,7 +1775,7 @@ public class StorageUtils {
                 Log.d(TAG, "launch uri:" + uri);
             final String KEY_FROM_SNAPCAM = "from-snapcam";
             boolean done = false;
-            if( !is_raw ) {
+            if( !is_raw || (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) ) {
                 SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
                 String preference_gallery = sharedPreferences.getString(PreferenceKeys.GalleryPreferenceKey, "preference_gallery_include_legacy");
                 // com.android.camera.action.REVIEW is an unofficial intent that effectively became a
@@ -1801,8 +1801,15 @@ public class StorageUtils {
                         Log.d(TAG, "try REVIEW_ACTION");
                     try {
                         final String REVIEW_ACTION = "com.android.camera.action.REVIEW";
-                        Intent intent = new Intent(REVIEW_ACTION, uri);
-                        intent.putExtra(KEY_FROM_SNAPCAM, allowEdit);
+                        Intent intent = new Intent();
+                        intent.setData(uri);
+                        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                            intent.setAction(REVIEW_ACTION);
+                            intent.putExtra(KEY_FROM_SNAPCAM, allowEdit);
+                        } else {
+                            intent.setAction(MediaStore.ACTION_REVIEW);
+                            intent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        }
                         context.startActivity(intent);
                         done = true;
                     }
@@ -1816,7 +1823,11 @@ public class StorageUtils {
                         Log.d(TAG, "try MediaStore.ACTION_REVIEW");
                     try {
                         Intent intent = new Intent(MediaStore.ACTION_REVIEW, uri);
-                        intent.putExtra(KEY_FROM_SNAPCAM, allowEdit);
+                        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                            intent.putExtra(KEY_FROM_SNAPCAM, allowEdit);
+                        } else {
+                            intent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        }
                         context.startActivity(intent);
                         done = true;
                     }
@@ -1830,7 +1841,9 @@ public class StorageUtils {
                     Log.d(TAG, "try ACTION_VIEW");
                 try {
                     Intent intent = new Intent(Intent.ACTION_VIEW, uri);
-                    intent.putExtra(KEY_FROM_SNAPCAM, allowEdit);
+                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                        intent.putExtra(KEY_FROM_SNAPCAM, allowEdit);
+                    }
                     context.startActivity(intent);
                 }
                 catch(ActivityNotFoundException e) {
