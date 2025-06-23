@@ -11,7 +11,9 @@ import net.sourceforge.opencamera.cameracontroller.CameraControllerManager;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /** Handling of multiple cameras.
  */
@@ -127,6 +129,23 @@ public class MultiCamHandler {
         return false;
     }
 
+    private int getValidCameraIds(CameraControllerManager camera_controller_manager) {
+        int numberOfCameras = camera_controller_manager.getNumberOfCameras();
+        Set<String> ignoredIds = new HashSet<>(Arrays.asList(ignoredCameraIDs));
+        if (ignoredIds.isEmpty()) {
+            return numberOfCameras;
+        }
+        List<String> validCameraIds = new ArrayList<>();
+        for (int i = 0; i < numberOfCameras; i++) {
+            String id = String.valueOf(i);
+
+            if (!ignoredIds.contains(id)) {
+                validCameraIds.add(id);
+            }
+        }
+        return validCameraIds.size();
+    }
+
     /* Returns the cameraId that the "Switch camera" button will switch to.
      * Note that this may not necessarily be the next camera ID, on multi camera devices (if
      * isMultiCamEnabled() returns true).
@@ -156,8 +175,8 @@ public class MultiCamHandler {
             }
         }
         else {
-            int n_cameras = camera_controller_manager.getNumberOfCameras();
-            cameraId = (cameraId+1) % n_cameras;
+            int n_cameras = getValidCameraIds(camera_controller_manager);
+            cameraId = (cameraId + 1) % n_cameras;
         }
         return cameraId;
     }
