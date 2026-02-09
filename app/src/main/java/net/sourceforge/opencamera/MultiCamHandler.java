@@ -2,6 +2,7 @@ package net.sourceforge.opencamera;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.os.Build;
 import android.preference.PreferenceManager;
 import android.util.Log;
 
@@ -9,6 +10,7 @@ import net.sourceforge.opencamera.cameracontroller.CameraController;
 import net.sourceforge.opencamera.cameracontroller.CameraControllerManager;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /** Handling of multiple cameras.
@@ -26,9 +28,12 @@ public class MultiCamHandler {
     private List<Integer> front_camera_ids;
     private List<Integer> other_camera_ids;
 
-    MultiCamHandler(CameraControllerManager camera_controller_manager) {
+    private final String[] ignoredCameraIDs;
+
+    MultiCamHandler(CameraControllerManager camera_controller_manager, String[] ignoredCameraIDs) {
         if( MyDebug.LOG )
             Log.d(TAG, "MultiCamHandler");
+        this.ignoredCameraIDs = ignoredCameraIDs;
 
         // We only allow the separate icon for switching cameras if:
         // - there are at least 2 types of "facing" camera, and
@@ -43,6 +48,12 @@ public class MultiCamHandler {
             this.front_camera_ids = new ArrayList<>();
             this.other_camera_ids = new ArrayList<>();
             for(int i=0;i<n_cameras;i++) {
+                String currentCameraID = String.valueOf(i);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N &&
+                        Arrays.stream(ignoredCameraIDs).anyMatch(id -> id.equals(currentCameraID))) {
+                    continue;
+                }
+
                 switch( camera_controller_manager.getFacing(i) ) {
                     case FACING_BACK:
                         back_camera_ids.add(i);
@@ -156,6 +167,11 @@ public class MultiCamHandler {
     public List<Integer> getSameFacingLogicalCameras(CameraControllerManager camera_controller_manager, CameraController.Facing this_facing) {
         List<Integer> logical_camera_ids = new ArrayList<>();
         for(int i=0;i<camera_controller_manager.getNumberOfCameras();i++) {
+            String currentCameraID = String.valueOf(i);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N &&
+                    Arrays.stream(ignoredCameraIDs).anyMatch(id -> id.equals(currentCameraID))) {
+                continue;
+            }
             if( camera_controller_manager.getFacing(i) != this_facing ) {
                 // only show cameras with same facing
                 continue;

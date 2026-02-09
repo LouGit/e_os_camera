@@ -119,6 +119,8 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
 
     private boolean app_is_paused = true; // whether activity is paused
 
+    String[] ignoredCameraIDs = new String[0];
+
     private SensorManager mSensorManager;
     private Sensor mSensorAccelerometer;
 
@@ -419,9 +421,14 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
             getWindow().setAttributes(layout);
         }
 
+        ignoredCameraIDs = getResources().getStringArray(R.array.config_ignoredCameraIds);
+        if( MyDebug.LOG ) {
+            Log.d(TAG, "ignoredCameraIDs: " + Arrays.toString(ignoredCameraIDs));
+        }
+
         // Setup multi-camera buttons (must be done after creating preview so we know which Camera API is being used,
         // and before initialising on-screen visibility).
-        this.multiCamHandler = new MultiCamHandler(preview.getCameraControllerManager());
+        this.multiCamHandler = new MultiCamHandler(preview.getCameraControllerManager(), ignoredCameraIDs);
 
         // initialise on-screen button visibility
         View switchCameraButton = findViewById(R.id.switch_camera);
