@@ -2,6 +2,7 @@ package net.sourceforge.opencamera.ui;
 
 import android.app.AlertDialog;
 import android.content.DialogInterface;
+import android.content.res.ColorStateList;
 import android.content.SharedPreferences;
 import android.preference.PreferenceManager;
 import android.util.Log;
@@ -89,14 +90,15 @@ public class OnScreenIcons {
     private void updateExposureLockIcon() {
         ImageButton view = main_activity.findViewById(R.id.exposure_lock);
         boolean enabled = main_activity.getPreview().isExposureLocked();
-        view.setImageResource(enabled ? R.drawable.exposure_locked : R.drawable.exposure_unlocked);
+        view.setImageResource(enabled ? R.drawable.ic_camera_exposure_locked : R.drawable.ic_camera_exposure_unlocked);
         view.setContentDescription( main_activity.getResources().getString(enabled ? R.string.exposure_unlock : R.string.exposure_lock) );
     }
 
     private void updateWhiteBalanceLockIcon() {
         ImageButton view = main_activity.findViewById(R.id.white_balance_lock);
         boolean enabled = main_activity.getPreview().isWhiteBalanceLocked();
-        view.setImageResource(enabled ? R.drawable.white_balance_locked : R.drawable.white_balance_unlocked);
+        view.setImageResource(R.drawable.ic_white_balance_unlocked);
+        view.setImageTintList(ColorStateList.valueOf(main_activity.getResources().getColor(enabled ? R.color.color_default_accent : R.color.white)));
         view.setContentDescription( main_activity.getResources().getString(enabled ? R.string.white_balance_unlock : R.string.white_balance_lock) );
     }
 
@@ -109,7 +111,7 @@ public class OnScreenIcons {
                 view.setImageResource(R.drawable.raw_only_icon);
             }
             else {
-                view.setImageResource(R.drawable.raw_icon);
+                view.setImageResource(R.drawable.ic_raw);
             }
         }
         else {
@@ -120,34 +122,39 @@ public class OnScreenIcons {
     private void updateStoreLocationIcon() {
         ImageButton view = main_activity.findViewById(R.id.store_location);
         boolean enabled = main_activity.getApplicationInterface().getGeotaggingPref();
-        view.setImageResource(enabled ? R.drawable.ic_gps_fixed_red_48dp : R.drawable.ic_gps_fixed_white_48dp);
+        view.setImageResource(R.drawable.ic_gps_fixed_white_48dp);
+        view.setImageTintList(ColorStateList.valueOf(main_activity.getResources().getColor(enabled ? R.color.color_default_accent : R.color.white)));
         view.setContentDescription( main_activity.getResources().getString(enabled ? R.string.preference_location_disable : R.string.preference_location_enable) );
     }
 
     private void updateTextStampIcon() {
         ImageButton view = main_activity.findViewById(R.id.text_stamp);
         boolean enabled = !main_activity.getApplicationInterface().getTextStampPref().isEmpty();
-        view.setImageResource(enabled ? R.drawable.baseline_text_fields_red_48 : R.drawable.baseline_text_fields_white_48);
+        view.setImageResource(R.drawable.ic_text_stamp);
+        view.setImageTintList(ColorStateList.valueOf(main_activity.getResources().getColor(enabled ? R.color.color_default_accent : R.color.white)));
     }
 
     private void updateStampIcon() {
         ImageButton view = main_activity.findViewById(R.id.stamp);
         boolean enabled = main_activity.getApplicationInterface().getStampPref().equals("preference_stamp_yes");
-        view.setImageResource(enabled ? R.drawable.ic_text_format_red_48dp : R.drawable.ic_text_format_white_48dp);
+        view.setImageResource(R.drawable.ic_preference_text_format);
+        view.setImageTintList(ColorStateList.valueOf(main_activity.getResources().getColor(enabled ? R.color.color_default_accent : R.color.white)));
         view.setContentDescription( main_activity.getResources().getString(enabled ? R.string.stamp_disable : R.string.stamp_enable) );
     }
 
     private void updateFocusPeakingIcon() {
         ImageButton view = main_activity.findViewById(R.id.focus_peaking);
         boolean enabled = main_activity.getApplicationInterface().getFocusPeakingPref();
-        view.setImageResource(enabled ? R.drawable.key_visualizer_red : R.drawable.key_visualizer);
+        view.setImageResource(R.drawable.ic_preference_focus_peaking);
+        view.setImageTintList(ColorStateList.valueOf(main_activity.getResources().getColor(enabled ? R.color.color_default_accent : R.color.white)));
         view.setContentDescription( main_activity.getResources().getString(enabled ? R.string.focus_peaking_disable : R.string.focus_peaking_enable) );
     }
 
     private void updateAutoLevelIcon() {
         ImageButton view = main_activity.findViewById(R.id.auto_level);
         boolean enabled = main_activity.getApplicationInterface().getAutoStabilisePref();
-        view.setImageResource(enabled ? R.drawable.auto_stabilise_icon_red : R.drawable.auto_stabilise_icon);
+        view.setImageResource(R.drawable.ic_preference_auto_stabilise);
+        view.setImageTintList(ColorStateList.valueOf(main_activity.getResources().getColor(enabled ? R.color.color_default_accent : R.color.white)));
         view.setContentDescription( main_activity.getResources().getString(enabled ? R.string.auto_level_disable : R.string.auto_level_enable) );
     }
 
@@ -159,40 +166,41 @@ public class OnScreenIcons {
             ImageButton view = main_activity.findViewById(R.id.cycle_flash);
             switch( flash_value ) {
                 case "flash_off":
-                    view.setImageResource(R.drawable.flash_off);
+                    view.setImageResource(R.drawable.ic_camera_flash_off);
                     break;
                 case "flash_auto":
                 case "flash_frontscreen_auto":
-                    view.setImageResource(R.drawable.flash_auto);
+                    view.setImageResource(R.drawable.ic_camera_flash_auto);
                     break;
                 case "flash_on":
                 case "flash_frontscreen_on":
-                    view.setImageResource(R.drawable.flash_on);
+                    view.setImageResource(R.drawable.ic_camera_flash_on);
                     break;
                 case "flash_torch":
                 case "flash_frontscreen_torch":
-                    view.setImageResource(R.drawable.baseline_highlight_white_48);
+                    view.setImageResource(R.drawable.ic_camera_highlight);
                     break;
                 case "flash_red_eye":
-                    view.setImageResource(R.drawable.baseline_remove_red_eye_white_48);
+                    view.setImageResource(R.drawable.ic_camera_remove_red_eye);
                     break;
                 default:
                     // just in case??
                     Log.e(TAG, "unknown flash value " + flash_value);
-                    view.setImageResource(R.drawable.flash_off);
+                    view.setImageResource(R.drawable.ic_camera_flash_off);
                     break;
             }
         }
         else {
             ImageButton view = main_activity.findViewById(R.id.cycle_flash);
-            view.setImageResource(R.drawable.flash_off);
+            view.setImageResource(R.drawable.ic_camera_flash_off);
         }
     }
 
     private void updateFaceDetectionIcon() {
         ImageButton view = main_activity.findViewById(R.id.face_detection);
         boolean enabled = main_activity.getApplicationInterface().getFaceDetectionPref();
-        view.setImageResource(enabled ? R.drawable.ic_face_red_48dp : R.drawable.ic_face_white_48dp);
+        view.setImageResource(R.drawable.ic_face);
+        view.setImageTintList(ColorStateList.valueOf(main_activity.getResources().getColor(enabled ? R.color.color_default_accent : R.color.white)));
         view.setContentDescription( main_activity.getResources().getString(enabled ? R.string.face_detection_disable : R.string.face_detection_enable) );
     }
 
