@@ -270,6 +270,10 @@ public class Preview implements SurfaceHolder.Callback, TextureView.SurfaceTextu
     private long take_photo_time;
     private int remaining_repeat_photos;
     private int remaining_restart_video;
+    // one-slot queue for a shutter press made while the previous photo is still being processed
+    private boolean pending_take_picture;
+    private boolean pending_take_picture_snapshot;
+    private boolean pending_take_picture_continuous_fast_burst;
 
     //private boolean is_preview_started;
     private static final int PREVIEW_NOT_STARTED = 0;
@@ -1491,6 +1495,7 @@ public class Preview implements SurfaceHolder.Callback, TextureView.SurfaceTextu
             debug_time = System.currentTimeMillis();
         }
         removePendingContinuousFocusReset();
+        pending_take_picture = false;
         ring_buffer.flush(); // so we flush e.g. when switching cameras
         has_focus_area = false;
         focus_area_time = -1;
@@ -1621,6 +1626,7 @@ public class Preview implements SurfaceHolder.Callback, TextureView.SurfaceTextu
                 Log.d(TAG, "camera not opened!");
             return;
         }
+        pending_take_picture = false;
         // make sure we're into continuous video mode
         // workaround for bug on Samsung Galaxy S5 with UHD, where if the user switches to another (non-continuous-video) focus mode, then goes to Settings, then returns and records video, the preview freezes and the video is corrupted
         // so to be safe, we always reset to continuous video mode
@@ -5592,7 +5598,7 @@ public class Preview implements SurfaceHolder.Callback, TextureView.SurfaceTextu
             this.phase = PHASE_NORMAL;
             return;
         }
-        if( preview_started_state == PREVIEW_IS_STARTING ) {
+        if( preview_started_state == PREVIEW_IS_STARTING && this.phase != PHASE_TAKING_PHOTO ) {
             // if it's PREVIEW_NOT_STARTED then we can start it, but if it's already starting on a background thread, better to exit here
             if( MyDebug.LOG )
                 Log.d(TAG, "don't take photo, preview is still opening");
@@ -5630,12 +5636,24 @@ public class Preview implements SurfaceHolder.Callback, TextureView.SurfaceTextu
             if( MyDebug.LOG )
                 Log.d(TAG, "already taking a photo");
             if( remaining_repeat_photos != 0 ) {
+                pending_take_picture = false;
                 cancelRepeat();
                 showToast(take_photo_toast, R.string.cancelled_repeat_mode, true);
             }
             else if( !is_video() && camera_controller.getBurstType() == CameraController.BurstType.BURSTTYPE_FOCUS && camera_controller.isCapturingBurst() ) {
+                pending_take_picture = false;
                 camera_controller.stopFocusBracketingBurst();
                 showToast(take_photo_toast, R.string.cancelled_focus_bracketing, true);
+            }
+            else if( !pending_take_picture ) {
+                // Keep one request queued, to be started after the current capture completes.
+                pending_take_picture = true;
+                pending_take_picture_snapshot = photo_snapshot;
+                pending_take_picture_continuous_fast_burst = continuous_fast_burst;
+            }
+            else {
+                if( MyDebug.LOG )
+                    Log.d(TAG, "already have a queued photo request");
             }
             return;
         }
@@ -6718,6 +6736,7 @@ public class Preview implements SurfaceHolder.Callback, TextureView.SurfaceTextu
                     if( MyDebug.LOG )
                         Log.d(TAG, "pause_preview? " + pause_preview);
                     if( pause_preview && success ) {
+                        pending_take_picture = false;
                         //if( is_preview_started ) {
                         if( preview_started_state == PREVIEW_STARTED ) {
                             // need to manually stop preview on Android L Camera2
@@ -6758,7 +6777,11 @@ public class Preview implements SurfaceHolder.Callback, TextureView.SurfaceTextu
 
                 if( MyDebug.LOG )
                     Log.d(TAG, "do we need to take another photo? remaining_repeat_photos: " + remaining_repeat_photos);
-                if( remaining_repeat_photos == -1 || remaining_repeat_photos > 0 ) {
+                if( pending_take_picture ) {
+                    // Start any queued press after the current capture has completed.
+                    takePendingPhoto();
+                }
+                else if( remaining_repeat_photos == -1 || remaining_repeat_photos > 0 ) {
                     takeRemainingRepeatPhotos();
                 }
             }
@@ -6850,6 +6873,7 @@ public class Preview implements SurfaceHolder.Callback, TextureView.SurfaceTextu
                     Log.d(TAG, "count_cameraTakePicture is now: " + count_cameraTakePicture);
                 }
                 applicationInterface.onPhotoError();
+                pending_take_picture = false;
                 phase = PHASE_NORMAL;
                 startCameraPreview(true, null);
                 applicationInterface.cameraInOperation(false, false);
@@ -6889,6 +6913,23 @@ public class Preview implements SurfaceHolder.Callback, TextureView.SurfaceTextu
         }
         if( MyDebug.LOG )
             Log.d(TAG, "takePhotoWhenFocused exit");
+    }
+
+    /** Takes any photo that was queued while another capture was still in progress. */
+    private void takePendingPhoto() {
+        if( !pending_take_picture )
+            return;
+        if( camera_controller == null || !this.has_surface || this.phase == PHASE_PREVIEW_PAUSED ) {
+            pending_take_picture = false;
+            return;
+        }
+        if( this.phase != PHASE_NORMAL || preview_started_state == PREVIEW_IS_STARTING || !applicationInterface.canTakeNewPhoto() ) {
+            // Wait until any in-progress capture, preview restart, or image saving has completed.
+            new Handler().postDelayed(this::takePendingPhoto, 100);
+            return;
+        }
+        pending_take_picture = false;
+        takePicturePressed(pending_take_picture_snapshot, pending_take_picture_continuous_fast_burst);
     }
 
     private void takeRemainingRepeatPhotos() {
