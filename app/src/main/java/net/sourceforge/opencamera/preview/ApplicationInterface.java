@@ -271,6 +271,7 @@ public interface ApplicationInterface {
     boolean onRawPictureTaken(RawImage raw_image, Date current_date);
     boolean onRawBurstPictureTaken(List<RawImage> raw_images, Date current_date);
     void onCaptureStarted(); // called immediately before we start capturing the picture
+    void onStillCaptureStarted(); // called when the still capture request has started processing in the HAL
     void onPictureCompleted(); // called after all picture callbacks have been called and returned
     void onExtensionProgress(int progress); // Reports percentage progress for vendor camera extensions. Note that not all devices support this being called.
     void onContinuousFocusMove(boolean start); // called when focusing starts/stop in continuous picture mode (in photo mode only)
