@@ -2885,6 +2885,12 @@ public class Preview implements SurfaceHolder.Callback, TextureView.SurfaceTextu
 
         {
             if( MyDebug.LOG )
+                Log.d(TAG, "set up stop_preview_before_capture");
+            camera_controller.setStopPreviewBeforeCapture( applicationInterface.getStopPreviewBeforeCapturePref() );
+        }
+
+        {
+            if( MyDebug.LOG )
                 Log.d(TAG, "set up noise_reduction_mode");
             String value = applicationInterface.getCameraNoiseReductionModePref();
             if( MyDebug.LOG )
