@@ -505,6 +505,11 @@ public class MyApplicationInterface extends BasicApplicationInterface {
     }
 
     @Override
+    public boolean getStopPreviewBeforeCapturePref() {
+        return sharedPreferences.getBoolean(PreferenceKeys.StopPreviewBeforeCapturePreferenceKey, false);
+    }
+
+    @Override
     public String getISOPref() {
         return sharedPreferences.getString(PreferenceKeys.ISOPreferenceKey, CameraController.ISO_DEFAULT);
     }

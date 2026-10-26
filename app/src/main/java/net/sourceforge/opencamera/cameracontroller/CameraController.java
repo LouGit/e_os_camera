@@ -446,6 +446,8 @@ public abstract class CameraController {
     public abstract String getAntiBanding();
     public abstract SupportedValues setEdgeMode(String value);
     public abstract String getEdgeMode();
+    public abstract void setStopPreviewBeforeCapture(boolean value);
+    public abstract boolean getStopPreviewBeforeCapture();
     public abstract SupportedValues setNoiseReductionMode(String value);
     public abstract String getNoiseReductionMode();
     /** Set an ISO value. Only supported if supports_iso_range is false.
