@@ -2847,6 +2847,13 @@ public class MyApplicationInterface extends BasicApplicationInterface {
     }
 
     @Override
+    public void onStillCaptureStarted() {
+        if( MyDebug.LOG )
+            Log.d(TAG, "onStillCaptureStarted");
+        drawPreview.onStillCaptureStarted();
+    }
+
+    @Override
     public void onPictureCompleted() {
         if( MyDebug.LOG )
             Log.d(TAG, "onPictureCompleted");

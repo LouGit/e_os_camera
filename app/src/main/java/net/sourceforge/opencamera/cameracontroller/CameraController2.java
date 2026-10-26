@@ -8672,6 +8672,12 @@ public class CameraController2 extends CameraController {
                     Log.d(TAG, "has_received_frame now set to true");
             }
 
+            if( previewCaptureCallback.getRequestTagType(request) == RequestTagType.CAPTURE && picture_cb != null ) {
+                if( MyDebug.LOG )
+                    Log.d(TAG, "call onStillCaptureStarted() in extension callback");
+                picture_cb.onStillCaptureStarted();
+            }
+
             super.onCaptureStarted(session, request, timestamp);
         }
 
@@ -8808,6 +8814,11 @@ public class CameraController2 extends CameraController {
                     Log.d(TAG, "frameNumber: " + frameNumber);
                     Log.d(TAG, "exposure time: " + request.get(CaptureRequest.SENSOR_EXPOSURE_TIME));
                 }
+            }
+            if( getRequestTagType(request) == RequestTagType.CAPTURE && picture_cb != null ) {
+                if( MyDebug.LOG )
+                    Log.d(TAG, "call onStillCaptureStarted() in callback");
+                picture_cb.onStillCaptureStarted();
             }
             // n.b., we don't play the shutter sound here for RequestTagType.CAPTURE, as it typically sounds "too late"
             // (if ever we changed this, would also need to fix for burst, where we only set the RequestTagType.CAPTURE for the last image)

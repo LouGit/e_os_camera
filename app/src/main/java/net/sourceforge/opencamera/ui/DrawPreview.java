@@ -295,6 +295,7 @@ public class DrawPreview {
 
     private boolean taking_picture; // true iff camera is in process of capturing a picture (including any necessary prior steps such as autofocus, flash/precapture)
     private boolean capture_started; // true iff the camera is capturing
+    private boolean still_capture_started; // true iff the HAL has started processing the current still capture
     private boolean front_screen_flash; // true iff the front screen display should maximise to simulate flash
     private boolean image_queue_full; // whether we can no longer take new photos due to image queue being full (or rather, would become full if a new photo taken)
 
@@ -591,6 +592,7 @@ public class DrawPreview {
             taking_picture = false;
             front_screen_flash = false;
             capture_started = false;
+            still_capture_started = false;
         }
     }
 
@@ -608,6 +610,12 @@ public class DrawPreview {
         if( MyDebug.LOG )
             Log.d(TAG, "onCaptureStarted");
         capture_started = true;
+    }
+
+    public void onStillCaptureStarted() {
+        if( MyDebug.LOG )
+            Log.d(TAG, "onStillCaptureStarted");
+        still_capture_started = true;
     }
 
     public void onContinuousFocusMove(boolean start) {
@@ -2885,7 +2893,13 @@ public class DrawPreview {
             device_ui_rotation = MainActivity.getRotationFromSystemOrientation(system_orientation);
         }
 
-        if( camera_controller != null && taking_picture && !front_screen_flash && take_photo_border_pref ) {
+        // Show the border to indicate that shutter presses are not accepted (other than queuing a single pending
+        // photo). The border is cleared once the still capture has started processing in the HAL, so users know
+        // they can press the shutter to queue the next photo - the border comes back on whilst a queued photo is
+        // waiting to be taken. Burst captures (NR/HDR, focus bracketing, continuous burst) keep showing the
+        // border for the whole capture.
+        if( camera_controller != null && taking_picture && !front_screen_flash && take_photo_border_pref
+                && (!still_capture_started || camera_controller.isCapturingBurst() || main_activity.getPreview().isPendingTakePicture()) ) {
             p.setColor(Color.WHITE);
             p.setStyle(Paint.Style.STROKE);
             p.setStrokeWidth(stroke_width);

@@ -6701,11 +6701,16 @@ public class Preview implements SurfaceHolder.Callback, TextureView.SurfaceTextu
                 if( MyDebug.LOG )
                     Log.d(TAG, "onStarted");
                 applicationInterface.onCaptureStarted();
+
                 if( applicationInterface.getBurstForNoiseReduction() && applicationInterface.getNRModePref() == ApplicationInterface.NRModePref.NRMODE_LOW_LIGHT ) {
                     if( camera_controller.getBurstTotal() >= CameraController.N_IMAGES_NR_DARK_LOW_LIGHT ) {
                         showToast(null, R.string.preference_nr_mode_low_light_message, true);
                     }
                 }
+            }
+
+            public void onStillCaptureStarted() {
+                applicationInterface.onStillCaptureStarted();
             }
 
             public void onCompleted() {
@@ -6913,6 +6918,13 @@ public class Preview implements SurfaceHolder.Callback, TextureView.SurfaceTextu
         }
         if( MyDebug.LOG )
             Log.d(TAG, "takePhotoWhenFocused exit");
+    }
+
+    /** Returns whether a shutter press has been queued whilst another capture is still in progress (i.e., the
+     *  single pending photo slot is currently full).
+     */
+    public boolean isPendingTakePicture() {
+        return pending_take_picture;
     }
 
     /** Takes any photo that was queued while another capture was still in progress. */

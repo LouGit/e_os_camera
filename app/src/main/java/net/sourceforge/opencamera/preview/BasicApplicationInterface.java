@@ -677,6 +677,11 @@ public abstract class BasicApplicationInterface implements ApplicationInterface 
     }
 
     @Override
+    public void onStillCaptureStarted() {
+
+    }
+
+    @Override
     public void onPictureCompleted() {
 
     }
