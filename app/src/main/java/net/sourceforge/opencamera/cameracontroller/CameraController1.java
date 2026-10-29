@@ -573,6 +573,15 @@ public class CameraController1 extends CameraController {
     }
 
     @Override
+    public void setStopPreviewBeforeCapture(boolean value) {
+    }
+
+    @Override
+    public boolean getStopPreviewBeforeCapture() {
+        return false;
+    }
+
+    @Override
     public SupportedValues setNoiseReductionMode(String value) {
         return null;
     }

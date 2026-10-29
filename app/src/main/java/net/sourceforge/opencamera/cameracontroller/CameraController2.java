@@ -270,6 +270,7 @@ public class CameraController2 extends CameraController {
     private ErrorCallback take_picture_error_cb;
     private boolean want_video_high_speed;
     private boolean is_video_high_speed; // whether we're actually recording in high speed
+    private boolean stop_preview_before_capture = false; // only let this block run when explicitly enabled from Processing settings
     private List<int[]> ae_fps_ranges;
     private List<int[]> hs_fps_ranges;
     //private ImageReader previewImageReader;
@@ -4411,6 +4412,18 @@ public class CameraController2 extends CameraController {
     }
 
     @Override
+    public void setStopPreviewBeforeCapture(boolean value) {
+        if( MyDebug.LOG )
+            Log.d(TAG, "setStopPreviewBeforeCapture: " + value);
+        stop_preview_before_capture = value;
+    }
+
+    @Override
+    public boolean getStopPreviewBeforeCapture() {
+        return stop_preview_before_capture;
+    }
+
+    @Override
     public String getEdgeMode() {
         if( previewBuilder.get(CaptureRequest.EDGE_MODE) == null )
             return null;
@@ -7278,8 +7291,11 @@ public class CameraController2 extends CameraController {
                     // need to stop preview before capture (as done in Camera2Basic; otherwise we get bugs such as flash remaining on after taking a photo with flash)
                     // but don't do this in video mode - if we're taking photo snapshots while video recording, we don't want to pause video!
                     // update: bug with flash may have been device specific (things are fine with Nokia 8)
-                    if( sessionType != SessionType.SESSIONTYPE_EXTENSION )
-                        captureSession.stopRepeating();
+                    // only do this if explicitly enabled from Processing settings, as it stops the preview entirely
+                    if( getStopPreviewBeforeCapture() ) {
+                        if( sessionType != SessionType.SESSIONTYPE_EXTENSION )
+                            captureSession.stopRepeating();
+                    }
                 }
             }
             catch(CameraAccessException e) {
@@ -8672,6 +8688,12 @@ public class CameraController2 extends CameraController {
                     Log.d(TAG, "has_received_frame now set to true");
             }
 
+            if( previewCaptureCallback.getRequestTagType(request) == RequestTagType.CAPTURE && picture_cb != null ) {
+                if( MyDebug.LOG )
+                    Log.d(TAG, "call onStillCaptureStarted() in extension callback");
+                picture_cb.onStillCaptureStarted();
+            }
+
             super.onCaptureStarted(session, request, timestamp);
         }
 
@@ -8808,6 +8830,11 @@ public class CameraController2 extends CameraController {
                     Log.d(TAG, "frameNumber: " + frameNumber);
                     Log.d(TAG, "exposure time: " + request.get(CaptureRequest.SENSOR_EXPOSURE_TIME));
                 }
+            }
+            if( getRequestTagType(request) == RequestTagType.CAPTURE && picture_cb != null ) {
+                if( MyDebug.LOG )
+                    Log.d(TAG, "call onStillCaptureStarted() in callback");
+                picture_cb.onStillCaptureStarted();
             }
             // n.b., we don't play the shutter sound here for RequestTagType.CAPTURE, as it typically sounds "too late"
             // (if ever we changed this, would also need to fix for burst, where we only set the RequestTagType.CAPTURE for the last image)

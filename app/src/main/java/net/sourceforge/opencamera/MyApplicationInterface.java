@@ -505,6 +505,11 @@ public class MyApplicationInterface extends BasicApplicationInterface {
     }
 
     @Override
+    public boolean getStopPreviewBeforeCapturePref() {
+        return sharedPreferences.getBoolean(PreferenceKeys.StopPreviewBeforeCapturePreferenceKey, false);
+    }
+
+    @Override
     public String getISOPref() {
         return sharedPreferences.getString(PreferenceKeys.ISOPreferenceKey, CameraController.ISO_DEFAULT);
     }
@@ -2844,6 +2849,13 @@ public class MyApplicationInterface extends BasicApplicationInterface {
         if( getPhotoMode() == PhotoMode.X_Night ) {
             main_activity.getPreview().showToast(null, R.string.preference_nr_mode_low_light_message, true);
         }
+    }
+
+    @Override
+    public void onStillCaptureStarted() {
+        if( MyDebug.LOG )
+            Log.d(TAG, "onStillCaptureStarted");
+        drawPreview.onStillCaptureStarted();
     }
 
     @Override

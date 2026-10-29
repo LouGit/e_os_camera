@@ -613,6 +613,8 @@
 
     <string name="preference_edge_mode">Edge mode algorithm</string>
     <string name="preference_edge_mode_summary">Algorithm that the camera driver should use for applying edge enhancement. Edge enhancement improves sharpness and details in the captured image. (This setting is ignored in NR photo mode.)\n%s</string>
+    <string name="preference_stop_preview_before_capture">Stop preview before capture</string>
+    <string name="preference_stop_preview_before_capture_summary">Enable to stop preview before capture and avoid device-specific flash bug</string>
 
     <string name="preference_screen_processing_settings">Processing settings…</string>
 

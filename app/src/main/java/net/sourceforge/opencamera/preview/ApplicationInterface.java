@@ -68,6 +68,7 @@ public interface ApplicationInterface {
     String getAntiBandingPref(); // "auto" for default (strings correspond to Android's antibanding constants in android.hardware.Camera.Parameters)
     String getEdgeModePref(); // CameraController.EDGE_MODE_DEFAULT for device default, or "off", "fast", "high_quality"
     String getCameraNoiseReductionModePref(); // CameraController.NOISE_REDUCTION_MODE_DEFAULT for device default, or "off", "minimal", "fast", "high_quality"
+    boolean getStopPreviewBeforeCapturePref(); // true to stop preview before capture to work around device-specific flash bug
     String getISOPref(); // "auto" for auto-ISO, otherwise a numerical value; see documentation for Preview.supportsISORange().
     int getExposureCompensationPref(); // 0 for default
 
@@ -271,6 +272,7 @@ public interface ApplicationInterface {
     boolean onRawPictureTaken(RawImage raw_image, Date current_date);
     boolean onRawBurstPictureTaken(List<RawImage> raw_images, Date current_date);
     void onCaptureStarted(); // called immediately before we start capturing the picture
+    void onStillCaptureStarted(); // called when the still capture request has started processing in the HAL
     void onPictureCompleted(); // called after all picture callbacks have been called and returned
     void onExtensionProgress(int progress); // Reports percentage progress for vendor camera extensions. Note that not all devices support this being called.
     void onContinuousFocusMove(boolean start); // called when focusing starts/stop in continuous picture mode (in photo mode only)

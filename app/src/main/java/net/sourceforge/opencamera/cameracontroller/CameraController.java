@@ -302,6 +302,13 @@ public abstract class CameraController {
     public interface PictureCallback {
         void onStarted(); // called immediately before we start capturing the picture
 
+        /** Called when the HAL has started processing the still capture request. For captures with long
+         *  post-processing of the still image (e.g., MediaTek MFB), this is called as soon as shutter presses
+         *  can be queued, without waiting for onCompleted().
+         *  Note for burst captures, this is only called (for the final image) when the burst is finishing.
+         */
+        void onStillCaptureStarted();
+
         void onCompleted(); // called after all relevant on*PictureTaken() callbacks have been called and returned
 
         void onPictureTaken(byte[] data);
@@ -426,6 +433,8 @@ public abstract class CameraController {
     public abstract String getAntiBanding();
     public abstract SupportedValues setEdgeMode(String value);
     public abstract String getEdgeMode();
+    public abstract void setStopPreviewBeforeCapture(boolean value);
+    public abstract boolean getStopPreviewBeforeCapture();
     public abstract SupportedValues setNoiseReductionMode(String value);
     public abstract String getNoiseReductionMode();
     /** Set an ISO value. Only supported if supports_iso_range is false.

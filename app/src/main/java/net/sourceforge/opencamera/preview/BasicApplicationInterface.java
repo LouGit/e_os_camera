@@ -90,6 +90,11 @@ public abstract class BasicApplicationInterface implements ApplicationInterface 
     }
 
     @Override
+    public boolean getStopPreviewBeforeCapturePref() {
+        return false;
+    }
+
+    @Override
     public String getISOPref() {
         return CameraController.ISO_DEFAULT;
     }
@@ -673,6 +678,11 @@ public abstract class BasicApplicationInterface implements ApplicationInterface 
 
     @Override
     public void onCaptureStarted() {
+
+    }
+
+    @Override
+    public void onStillCaptureStarted() {
 
     }
 
