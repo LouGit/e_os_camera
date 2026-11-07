@@ -5276,16 +5276,16 @@ public class MainActivity extends AppCompatActivity implements PreferenceFragmen
                 is_raw = false;
             }
         }
-        if( uri == null ) {
-            uri = MediaStore.Images.Media.EXTERNAL_CONTENT_URI;
-            is_raw = false;
-        }
-
         boolean allowEdit = true;
         if( uri == null ) {
             uri = primaryUri;
             is_raw = uri != null && applicationInterface.getStorageUtils().getLastMediaScannedIsRaw();
             allowEdit = false;
+        }
+
+        if( uri == null ) {
+            preview.showToast(null, R.string.no_media_found);
+            return;
         }
 
         if( !is_test ) {

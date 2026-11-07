@@ -64,4 +64,5 @@
 
     <string name="failed_to_open_camera_two_1_enabled">"PLEASE WAIT 5 SECONDS FOR YOUR CAMERA"</string>
     <string name="failed_to_open_camera_two_2_enabled">"TO LOAD AS IT'S JUST BEEN ENABLED"</string>
+    <string name="no_media_found">No media found</string>
 </resources>
