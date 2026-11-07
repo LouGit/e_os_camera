@@ -1757,16 +1757,16 @@ public class StorageUtils {
                 is_raw = false;
             }
         }
-        if( uri == null ) {
-            uri = MediaStore.Images.Media.EXTERNAL_CONTENT_URI;
-            is_raw = false;
-        }
-
         boolean allowEdit = true;
         if( uri == null ) {
             uri = primaryUri;
             is_raw = uri != null && getLastMediaScannedIsRaw();
             allowEdit = false;
+        }
+
+        if( uri == null ) {
+            ((MainActivity)context).getPreview().showToast(null, R.string.no_media_found);
+            return;
         }
 
         if( !((MainActivity)context).is_test ) {
